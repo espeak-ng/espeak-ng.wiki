@@ -43,7 +43,7 @@ Following are main problems in current implementation:
 
 # Requirements to be fulfilled
 
-Implementation should be fully compatible with UNICODE (practically UTF-8). Handling of Unicode characters should be done in standardized way with external C library.
+Implementation should be fully compatible with UNICODE (practically UTF-8) using `ucdt-tools`. Translation of emoji should be generated from CLDR data.
 
 Tokenization, phonemization and handling of prosody data should be implemented as three different steps. It should be possible to provide input and get output from each of steps for debugging purposes and integration with other text-to-speech conversion tools.
 
@@ -51,9 +51,13 @@ Tokenization should be done (at least) in scope of sentence, it should support t
 
 For prosody data, it could be possible to set general language settings (language/accent, voice, speed etc.) before handling of sentence is started. Then other setting could be added/changes for particular token. It should be possible to set tone for any regular language in tokenization or phonemizationn step by adding [tone letters](https://en.wikipedia.org/wiki/Tone_letter) and [SSML](https://www.w3.org/TR/speech-synthesis11/) tags. For example, in general Latvian is not considered tonal language (because tone doesn't have different meaning), but in reality long vowels are said in lower tone than short vowels and it also has broken, rising and falling tone [intonations](http://valoda.ailab.lv/latval/vispareji/stress.htm).
 
+There should be one superset of all phonemes, that with one voice (at least, as general approximation) phonemization of any language should be possible.
+
+Generation of phoneme data should be possible by exporting them from standard version of the Praat.
+
 Translating using [different language](https://github.com/espeak-ng/espeak-ng/blob/master/docs/dictionary.md#special-characters-in-phoneme-string) should be set in configuration file and should allow to use accent of language (e.g. for Cyrillic text in Latvian, switch to `_^_ru-LV` instead of just `_^_ru`). This switch should be written in prosody data for entire token (otherwise, switch is inconsistent for normal words and abbreviations with numbers in them).
 
-Handling of SSML tags should be done using external C library.
+Handling of SSML tags go directly to the proper structures of the token data and should not be mixed with content.
 
 As for languages like Arabic tokenization is very tricky and heavily depends on context, there should be simple (command line parameter) setting to say for eSpeak NG that text is already tokenized and/or phonemized. (Somewhat it is currently done for input in square brackets like `espeak-ng -ven "[[h@loU]], [[w'3:ld]]!`, where phonemes are written inside square brackets, but prosody data still should be written outside.
 
