@@ -13,6 +13,7 @@ that it could be solve in small iterations through gradual changes and improveme
 - [TODO](#todo)
 
 # Problem statement
+
 To generate speech from text it has to be passed through two translation steps:
 
 1. Tokenization of the text. This is text-to-text translation which converts input text with numbers, abbreviations, etc. to the other text, how it would be actually read by human. E.g. `100$` is translated to `hundred dollars`, `June 1` to `First of June`, `Ernst & Young` as `ernst and young` etc.
@@ -34,7 +35,7 @@ Following are main problems in current implementation:
 
 2. Tokenization is done only only in word boundaries and only around (after or before) current sliding pointer. Therefore it is not possible to do tokenization in scope of sentence (clause in eSpeak NG) or, in even bigger scope. Because of that, it is not possible to tokenize by context e.g. for ordinal numbers, translating numbers with different endings for gender (for [synthetic languages](https://en.wikipedia.org/wiki/Synthetic_language) which uses [inflexions](https://en.wikipedia.org/wiki/Inflection).
 
-3. Checking for part or end of sentence is mostly oriented for alphabetical languages where fullstop (**.**) and comma is used and boundary for words by space. This is not well suited for [other writing systems](https://en.wikipedia.org/wiki/List_of_writing_systems) syllabic, abjad or abiguda (syllable oriented) or hieroglyphic languages, where word boundaries are not shown or boundaries of sentences are marked with other symbols.
+3. Checking for part or end of sentence is mostly oriented for alphabetical languages where fullstop and comma is used and boundary for words by space. This is not well suited for [other writing systems](https://en.wikipedia.org/wiki/List_of_writing_systems) syllabic, abjad or abiguda (syllable oriented) or hieroglyphic languages, where word boundaries are not shown or boundaries of sentences are marked with other symbols.
 
 4. [.replace](https://github.com/espeak-ng/espeak-ng/blob/master/docs/dictionary.md#character-substitution) works only for current character and is limited to 4 bytes in total (2 ASCII letters to 2 ASCII letters or 1 diacritized letter to 1 diacritized letter or combination of them).
 
@@ -54,7 +55,7 @@ Translating using [different language](https://github.com/espeak-ng/espeak-ng/bl
 
 Handling of SSML tags should be done using external C library.
 
-As for languages like Arabic tokenization is very tricky and heavily depends on context, there should be simple (command line parameter) setting to say for eSpeak NG that text is already tokenized and/or phonemized. (Somewhat it is currently done for input in square brackets like `espeak-ng -ven "[[h@loU]], [[w'3:ld]]!`, where phonemes are written inside square brackets, but prosody data still should be written outside.)
+As for languages like Arabic tokenization is very tricky and heavily depends on context, there should be simple (command line parameter) setting to say for eSpeak NG that text is already tokenized and/or phonemized. (Somewhat it is currently done for input in square brackets like `espeak-ng -ven "[[h@loU]], [[w'3:ld]]!`, where phonemes are written inside square brackets, but prosody data still should be written outside.
 
 There should be easy way to provide map (dynamically by parameters or in configuration file) to translate input phonemes to actually used phonemes by eSpeak NG. (Similarly as it is already done for [MBROLA integration](https://github.com/espeak-ng/espeak-ng/blob/master/docs/mbrola.md#2-add-mbrola-phoneme-translation-file)).
 
@@ -70,7 +71,6 @@ Other specific problems noted in issues, which should be solved by the way:
 * [Improve the Arabic support](https://github.com/espeak-ng/espeak-ng/issues/186)
 * [Restructure ReadClause and TranslateClause to better handle Japanese, emoji and other things]([https://github.com/espeak-ng/espeak-ng/issues/369)
 [Other issues marked with language tag](https://github.com/espeak-ng/espeak-ng/labels/languages)
-
 
 # Possible implementation
 
@@ -133,13 +133,13 @@ Speech synthesis traverses through list of tokens and generates speech from phon
 
 # TODO
 
-1. Develop data model where tokenization, phonemization, prosody settings can be easily split apart. (E.g. what to set in token type (what is still text oriented) and what into prosody data (which are sound oriented).
+1. Develop data model where tokenization, phonemization, prosody settings can be easily split apart. E.g. what to set in token type (what is still text oriented) and what into prosody data (which are sound oriented). Consider, how exstensible vs simple data model should be (e.g. fixed length chars vs pointers to varible length arrays of chars).
 
 2. Review current implementation and find places where parts of new implementation can be implemented and plugged into existing implementation. (E.g. `ReadClause`, `WordToString` etc. methods). Probably, to prepare it for replacement, some of existing method calls will need to be changed.
 
 3. Decide how much of current tokenization/phonemization rules should be preserved in [current rules](https://github.com/espeak-ng/espeak-ng/blob/master/docs/dictionary.md). (E.g. if they can be tranformed with a script, it is not so serious problem).
 
-4. Decide, is it necessary to care about speed for multi path approach for tokenization-phonemization-synthezis steps (e.g. is it real problem to allow using regular expressions for tokenization rules).
+4. Decide, is it necessary to care about speed for multi step approach for tokenization-phonemization-synthezis steps (e.g. is it real problem to allow using regular expressions for tokenization rules).
 
 3. Find cases where need to develop more tests before start rewriting. (E.g. one thing would be tricky xml file where SSML changes persons, language during some kind of dialog between two persons in two languages).
 
