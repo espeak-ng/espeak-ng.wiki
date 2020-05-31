@@ -97,9 +97,11 @@ struct Token {
     char* start; // start of input text, which is represented by this token
     char* end;   // end of input text, which is represented by token
     int flags; // bit-mask of flags
-    TokenType type;  // token boundary settings, filled by tokenization
+    TokenType type;  // what part of sentence
+    int flags; // bitmask of flags to mark question, exclamation etc.
     Prosody* prosody; // language, voice, pitch and volume envelopes, filled by phonemization step
-    char* data;
+    char* text; // tokenized text in written form
+    char* phonemes; // tokenized text in phonetic form
 };
 ```
 
@@ -108,18 +110,20 @@ struct Token {
 enum TokenType {
   phoneme,
   word,
-  clause, //part of sentence?
-  sentence
-  sayas,  // already phonemized
-  int flags; // question, exclamation etc.
+  clause, //several words as part of sentence
+  sentence,
+  paragraph
 };
 
-
 struct Prosody {
-// TODO should reuse as much as possible from existing implementation
+// TODO should reuse as much as possible from existing implementation,
+// need do develop borderline between additional information for written presentation and phonetic presentation
 }
 
 ```
+
+If text is aready tokenized (e.g. xml file with SSML is passed), then XML elements are directly written into structure of the tokens.
+
 ## 2. Phonemization
 
 In general, phonemization works mostly as it is — it replaces written text into representation of phonemes.
@@ -127,24 +131,28 @@ Difference is following:
 
 1. What was previously "on-the-fly" tokenization like `TranslateNumber()` and similar is performed in previously in separate  tokenization step.
 
-2. During phonemization, instead of reading original text from buffer, phonemizer traverses through list of tokens and considers its data, prosody data, flags etc. for tokenized sentence. There could be prosody data already set for tokens, e.g. with SSML. As current phonemization rules are mostly aware only for word boundary (except for `(word word)` in `xx_list` file), it probably can replace pointer from original text to phonemized text and changes setting for token to `sayas`.
+2. During phonemization, instead of reading original text from buffer, phonemizer traverses through list of tokens. As current phonemization rules are mostly aware only for word boundary, in most cases it will read value of text element and, together with additional prosody data, flags etc, will write phonemes into phonemes element. There could be prosody data already set for tokens, e.g. with SSML.
 
 3. Phonemization can set prosody settings (in most case tone settings) for particular token according to the phonemization rules. These prosody rules for tone phonemes should be configurable in configuration file. (E.g. for tonal languages low/high tone usually differs in fifth, but in Latvian low tone for long vowels is prime or second, and third for broken tone).
 
+Phonemes element is filled directly into token elements, if already phonemized text is provided as an input. (e.g. `[[aba]]` from standard input or parameter).
+
 ## 3. Speech synthesis
 
-Speech synthesis traverses through list of tokens and generates speech from phoneme representation, considering prosody settings for each token.
+Speech synthesis traverses through list of tokens and generates speech from phonemes element, considering prosody settings for each token.
 
 # TODO
 
-1. Develop data model where tokenization, phonemization, prosody settings can be easily split apart. E.g. what to set in token type (what is still text oriented) and what into prosody data (which are sound oriented). Consider, how exstensible vs simple data model should be (e.g. fixed length chars vs pointers to varible length arrays of chars).
+1. Add command line argument/parameter for espeak-ng (`-t` for **test** or `-e` for **experimental**), which enables experimental features (and flow of data) for the new translation from text to speech.
 
-2. Review current implementation and find places where parts of new implementation can be implemented and plugged into existing implementation. (E.g. `ReadClause`, `WordToString` etc. methods). Probably, to prepare it for replacement, some of existing method calls will need to be changed.
+2. Develop data model where tokenization, phonemization, prosody settings can be easily split apart. E.g. what to set in token type (what is still text oriented) and what into prosody data (which are sound oriented). Consider, how exstensible vs simple data model should be (e.g. fixed length chars vs pointers to varible length arrays of chars).
 
-3. Decide how much of current tokenization/phonemization rules should be preserved in [current rules](https://github.com/espeak-ng/espeak-ng/blob/master/docs/dictionary.md). (E.g. if they can be tranformed with a script, it is not so serious problem).
+3. Review current implementation and find places where parts of new implementation can be implemented and plugged into existing implementation. (E.g. `ReadClause`, `WordToString` etc. methods). Probably, to prepare it for replacement, some of existing method calls will need to be changed.
 
-4. Decide, is it necessary to care about speed for multi step approach for tokenization-phonemization-synthezis steps (e.g. is it real problem to allow using regular expressions for tokenization rules).
+4. Decide how much of current tokenization/phonemization rules should be preserved in [current rules](https://github.com/espeak-ng/espeak-ng/blob/master/docs/dictionary.md). (E.g. if they can be tranformed with a script, it is not so serious problem).
 
-3. Find cases where need to develop more tests before start rewriting. (E.g. one thing would be tricky xml file where SSML changes persons, language during some kind of dialog between two persons in two languages).
+5. Decide, is it necessary to care about speed for multi step approach for tokenization-phonemization-synthezis steps (e.g. is it real problem to allow using regular expressions for tokenization rules).
 
-4. Prepare TODO list, which can be gradually implemented function by function in parallel to existing implementation or as a separate project, and then replugging that into proper places of existing solution.
+6. Find cases where need to develop more tests before start rewriting. (E.g. one thing would be tricky xml file where SSML changes persons, language during some kind of dialog between two persons in two languages).
+
+7. Prepare TODO list, which can be gradually implemented function by function in parallel to existing implementation or as a separate project, and then replugging that into proper places of existing solution.
