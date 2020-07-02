@@ -22,7 +22,7 @@ To generate speech from text it has to be passed through two translation steps:
 
 3. Tone settings for tonal languages are set by specific phonemes, which change prosody data (tone) on the fly, thus making tonal languages completely different from other languages (completely different phonemes are used for tonal and non-tonal languages).
 
-3. Generation of sound by handling stream of phonemes and additional speech characteristics ([prosody](https://en.wikipedia.org/wiki/Prosody_(linguistics)) like pitch, volume, etc, which is calculated mostly by grammatical signs like comma or fullstop.
+3. Generation of sound by handling stream of phonemes and additional speech characteristics ([prosody](https://en.wikipedia.org/wiki/Prosody_(linguistics)) like pitch, volume, etc., which is calculated mostly by grammatical signs like comma or fullstop.
 Current implementation of eSpeak NG text tokenization and text-to-phoneme translation is done at once by simple advancement of sliding pointer inside original text into and then doing tokenization and text-to-phonemes just by looking around (forward or backward) of current letter.
 
 ## What are problems of current implementation?
@@ -49,7 +49,7 @@ Tokenization, phonemization and handling of prosody data should be implemented a
 
 Tokenization should be done (at least) in scope of sentence, it should support translation from pattern matched string to other string. It should be possible, to mark word matching some pattern with custom flag, e.g. [to mark German nouns](https://github.com/espeak-ng/espeak-ng/issues/266).
 
-For prosody data, it could be possible to set general language settings (language/accent, voice, speed etc.) before handling of sentence is started. Then other setting could be added/changes for particular token. It should be possible to set tone for any regular language in tokenization or phonemizationn step by adding [tone letters](https://en.wikipedia.org/wiki/Tone_letter) and [SSML](https://www.w3.org/TR/speech-synthesis11/) tags. For example, in general Latvian is not considered tonal language (because tone doesn't have different meaning), but in reality long vowels are said in lower tone than short vowels and it also has broken, rising and falling tone [intonations](http://valoda.ailab.lv/latval/vispareji/stress.htm).
+For prosody data, it could be possible to set general language settings (language/accent, voice, speed etc.) before handling of sentence is started. Then other setting could be added/changes for particular token. It should be possible to set tone for any regular language in tokenization or phonemization step by adding [tone letters](https://en.wikipedia.org/wiki/Tone_letter) and [SSML](https://www.w3.org/TR/speech-synthesis11/) tags. For example, in general Latvian is not considered tonal language (because tone doesn't have different meaning), but in reality long vowels are said in lower tone than short vowels and it also has broken, rising and falling tone [intonations](http://valoda.ailab.lv/latval/vispareji/stress.htm).
 
 There should be one superset of all phonemes, that with one voice (at least, as general approximation) phonemization of any language should be possible.
 
@@ -145,13 +145,13 @@ Speech synthesis traverses through list of tokens and generates speech from phon
 
 1. Add command line argument/parameter for espeak-ng (`-t` for **test** or `-e` for **experimental**), which enables experimental features (and flow of data) for the new translation from text to speech.
 
-2. Develop data model where tokenization, phonemization, prosody settings can be easily split apart. E.g. what to set in token type (what is still text oriented) and what into prosody data (which are sound oriented). Consider, how exstensible vs simple data model should be (e.g. fixed length chars vs pointers to varible length arrays of chars).
+2. Develop data model where tokenization, phonemization, prosody settings can be easily split apart. E.g. what to set in token type (what is still text oriented) and what into prosody data (which are sound oriented). Consider, how exstensible vs simple data model should be (e.g. fixed length chars vs pointers to variable length arrays of chars).
 
 3. Review current implementation and find places where parts of new implementation can be implemented and plugged into existing implementation. (E.g. `ReadClause`, `WordToString` etc. methods). Probably, to prepare it for replacement, some of existing method calls will need to be changed.
 
-4. Decide how much of current tokenization/phonemization rules should be preserved in [current rules](https://github.com/espeak-ng/espeak-ng/blob/master/docs/dictionary.md). (E.g. if they can be tranformed with a script, it is not so serious problem).
+4. Decide how much of current tokenization/phonemization rules should be preserved in [current rules](https://github.com/espeak-ng/espeak-ng/blob/master/docs/dictionary.md). (E.g. if they can be transformed with a script, it is not so serious problem).
 
-5. Decide, is it necessary to care about speed for multi step approach for tokenization-phonemization-synthezis steps (e.g. is it real problem to allow using regular expressions for tokenization rules).
+5. Decide, is it necessary to care about speed for multi step approach for tokenization-phonemization-synthesis steps (e.g. is it real problem to allow using regular expressions for tokenization rules).
 
 6. Find cases where need to develop more tests before start rewriting. (E.g. one thing would be tricky xml file where SSML changes persons, language during some kind of dialog between two persons in two languages).
 
