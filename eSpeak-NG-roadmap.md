@@ -47,7 +47,7 @@ Implementation should be fully compatible with UNICODE (practically UTF-8) using
 
 Tokenization, phonemization and handling of prosody data should be implemented as three different steps. It should be possible to provide input and get output from each of steps for debugging purposes and integration with other text-to-speech conversion tools.
 
-Tokenization should be done (at least) in scope of sentence, it should support translation from pattern matched string to other string.
+Tokenization should be done (at least) in scope of sentence, it should support translation from pattern matched string to other string. It should be possible, to mark word matching some pattern with custom flag, e.g. [to mark German nouns](https://github.com/espeak-ng/espeak-ng/issues/266).
 
 For prosody data, it could be possible to set general language settings (language/accent, voice, speed etc.) before handling of sentence is started. Then other setting could be added/changes for particular token. It should be possible to set tone for any regular language in tokenization or phonemizationn step by adding [tone letters](https://en.wikipedia.org/wiki/Tone_letter) and [SSML](https://www.w3.org/TR/speech-synthesis11/) tags. For example, in general Latvian is not considered tonal language (because tone doesn't have different meaning), but in reality long vowels are said in lower tone than short vowels and it also has broken, rising and falling tone [intonations](http://valoda.ailab.lv/latval/vispareji/stress.htm).
 
